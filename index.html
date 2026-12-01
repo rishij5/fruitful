@@ -138,6 +138,15 @@ input,select{font:inherit;border:2px solid var(--ink);border-radius:10px;padding
 @media(max-width:800px){.c8,.c7,.c5,.c4{grid-column:span 12}.c3{grid-column:span 6}}
 .ttl{font-family:Fredoka;font-weight:600;font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ttl .muted{font-family:Nunito;font-size:13px;font-weight:700;margin-left:auto}
+.ttl .muted+.btn{margin-left:4px}
+.heroGrid{display:grid;grid-template-columns:1fr 230px;gap:20px;align-items:center}
+@media(max-width:800px){.heroGrid{grid-template-columns:1fr}}
+.semBox{border-left:2px dashed var(--line);padding-left:20px}
+@media(max-width:800px){.semBox{border-left:0;padding-left:0}}
+.semBox .big{font-family:Fredoka;font-size:44px;font-weight:600;line-height:1;margin-top:4px}
+.semBox .lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
+.semBox .sm{font-weight:700;color:var(--soft);font-size:13px;margin:6px 0 10px}
+.semBox .pbar{margin-top:0}
 .tile .big{font-family:Fredoka;font-size:36px;font-weight:600;line-height:1;margin-top:6px}
 .tile .lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
 .tile .sm{font-weight:700;color:var(--soft);font-size:13px;margin-top:6px}
@@ -147,13 +156,11 @@ input,select{font:inherit;border:2px solid var(--ink);border-radius:10px;padding
 .bubble{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 16px;position:relative;font-weight:700;line-height:1.5;flex:1}
 .bubble:before{content:"";position:absolute;left:-10px;top:22px;width:16px;height:16px;background:#fff;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
 .bubble p{margin:0 0 6px}.bubble p:last-child{margin:0}
-.bubble b{font-family:Fredoka;font-weight:600}
-.tree{width:100%;height:auto;display:block}
-.lvl{font-family:Fredoka;font-weight:600;font-size:22px;text-align:center}
-.heat{display:flex;gap:3px;overflow-x:auto;padding:2px 2px 6px}
-.heat .col{display:flex;flex-direction:column;gap:3px}
+.bubble b{font-weight:800;color:#C2562F}
+.heat{display:flex;gap:4px;justify-content:center;overflow-x:auto;padding:2px 2px 6px}
+.heat .col{display:flex;flex-direction:column;gap:4px;flex:1;min-width:13px;max-width:36px}
 .heat .col span{font-size:10px;font-weight:800;color:var(--soft);height:12px;white-space:nowrap}
-.heat i{width:15px;height:15px;border-radius:4px;background:#EFE6D8;display:block;border:1.5px solid transparent}
+.heat i{width:100%;aspect-ratio:1;border-radius:5px;background:#EFE6D8;display:block;border:1.5px solid transparent}
 .heat i.f{background:transparent;border:1.5px dashed #E4D9C6}.heat i.t{border-color:var(--ink)}
 .legend{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:var(--soft);margin-top:6px}
 .legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
@@ -692,7 +699,6 @@ function defaultSem(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
   if(m<=4)return{name:`Spring ${y}`,start:`${y}-01-12`,end:`${y}-05-15`,weekGoal:15};
   return{name:`Summer ${y}`,start:`${y}-06-01`,end:`${y}-08-15`,weekGoal:10}}
 const dayTot=k=>Object.values(S.daily[k]||{}).reduce((a,b)=>a+b,0);
-const LEVELS=[[0,'Seed'],[3,'Sprout'],[10,'Seedling'],[25,'Sapling'],[50,'Young Tree'],[90,'Fruit Tree'],[150,'Big Fruit Tree'],[225,'Orchard']];
 const MINDAY=900;
 function computeStats(){
   const sem=S.semester,st=parseD(sem.start),en=parseD(sem.end),today=new Date();today.setHours(0,0,0,0);
@@ -715,10 +721,10 @@ function computeStats(){
   const salad=Object.values(S.daily).some(x=>Object.values(x).filter(v=>v>=600).length>=3);
   const weekGoalHits=weeks.filter(w=>w.total>=sem.weekGoal*3600).length;
   const gs=S.subjects.filter(x=>x.goal>0),goalNeed=gs.reduce((a,x)=>a+x.goal*3600,0),goalHave=gs.reduce((a,x)=>a+Math.min(x.secs,x.goal*3600),0);
-  const hrs=semTotal/3600;let li=0;LEVELS.forEach(([h],i)=>{if(hrs>=h)li=i});
+  const hrs=semTotal/3600;
   const H=S.hours||Array(24).fill(0);
   return{sem,st,en,today,past,semTotal,bySubj,streak,todayDone,longest,weeks,curW,thisWeek,lastWeek,bestDay,bestWeek,daysStudied,semPct,allTime,salad,weekGoalHits,
-    goalPct:goalNeed?goalHave/goalNeed:null,goalLeft:goalNeed-goalHave,li,hrs,H,early:H.slice(4,9).reduce((a,b)=>a+b,0),night:[22,23,0,1,2,3].reduce((a,h)=>a+H[h],0),
+    goalPct:goalNeed?goalHave/goalNeed:null,goalLeft:goalNeed-goalHave,hrs,H,early:H.slice(4,9).reduce((a,b)=>a+b,0),night:[22,23,0,1,2,3].reduce((a,h)=>a+H[h],0),
     goalMet:S.subjects.some(x=>x.goal&&x.secs>=x.goal*3600),bigDay:bestDay?bestDay.t:0,bigWeek:Math.max(0,...weeks.map(w=>w.total))}
 }
 const BADGES=[
@@ -743,31 +749,12 @@ const BADGES=[
 ];
 function checkBadges(x){x=x||computeStats();let n=0;
   const got=[];BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.p(x)>=1){S.badges.push(b.id);got.push(b.name);n++}});
-  if(n){play('goal');confetti();toast(n===1?`Badge unlocked: ${got[0]}!`:`${n} new badges unlocked! Check the Stats tab`)}
+  if(n){play('goal');confetti();toast(n===1?`Badge unlocked: ${got[0]}!`:`${n} new badges unlocked!`)}
   if(n){save();if(tab==='stats')setTimeout(renderStats,300)}}
 function confetti(){const cols=['#EE6A6A','#F7A23B','#F6D44A','#8BC34A','#5A80C2','#8E5BB5','#F7A08F'];
   for(let i=0;i<46;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.animationDelay=Math.random()*.5+'s';c.style.animationDuration=1.8+Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
-function treeSVG(x){
-  const L=x.li,R=rng(7);let g=`<ellipse cx="100" cy="168" rx="80" ry="10" fill="#BFE3B0" ${st}/>`;
-  if(L===0)g+=`<ellipse cx="100" cy="158" rx="9" ry="6" fill="#A47148" ${st}/><path d="M96 156 q4 -3 8 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`;
-  else if(L===1)g+=`<path d="M100 166 V140" ${st} fill="none"/>${leaf(100,142,-150)}${leaf(100,140,-30)}`;
-  else{
-    const h=30+L*9,r=20+L*8,cy=166-h;
-    g+=`<path d="M94 166 C96 ${cy+30} 96 ${cy+18} 100 ${cy+8} C104 ${cy+18} 104 ${cy+30} 106 166Z" fill="#A47148" ${st}/>`;
-    const blobs=[[0,0,1],[-.6,.25,.7],[.6,.25,.7],[0,-.45,.75]];
-    g+=blobs.map(([dx,dy,s])=>`<circle cx="${100+dx*r}" cy="${cy+dy*r}" r="${r*s}" fill="#8CCB7E" ${st}/>`).join('');
-    g+=blobs.map(([dx,dy,s])=>`<circle cx="${100+dx*r}" cy="${cy+dy*r}" r="${r*s-2.5}" fill="#8CCB7E"/>`).join('');
-    g+=dash(Array.from({length:10},()=>[100+(R()-.5)*r*1.6,cy+(R()-.6)*r*1.2,R()*3]),'#D8F0C8',.9);
-    const ids=Object.entries(x.bySubj).filter(([id])=>subj(id)).sort((a,b)=>b[1]-a[1]);const tot=ids.reduce((a,b)=>a+b[1],0);
-    const n=Math.min(L*4-4,Math.floor(x.hrs));let fi=0;
-    for(let i=0;i<n;i++){let t=R()*tot,id=ids[0]&&ids[0][0];for(const[k,v]of ids){if((t-=v)<0){id=k;break}}
-      const a=R()*Math.PI*2,rr=Math.sqrt(R())*r*.95;const fx=100+Math.cos(a)*rr*1.1,fy=cy+Math.sin(a)*rr*.75;
-      g+=`<g transform="translate(${fx-7} ${fy-7}) scale(.22)">${FRUITS[fruitOf(id)].svg()}</g>`}
-  }
-  return `<svg class="tree" viewBox="0 0 200 180">${g}</svg>`;
-}
 function weeksChart(x){
   const W=680,H=210,pl=34,pb=26,pt=14,goal=x.sem.weekGoal*3600;
   const max=Math.max(goal*1.15,...x.weeks.map(w=>w.total))||1,n=x.weeks.length,bw=(W-pl)/n;
@@ -806,13 +793,14 @@ function cheers(x){
   if(x.goalPct!==null&&x.semPct>0.02){const gp=Math.round(x.goalPct*100),sp=Math.round(x.semPct*100);
     if(gp>=sp)out.push(`You're <b>ahead of pace</b>: ${gp}% of your subject goals done with ${sp}% of the semester gone.`);
     else{const wl=Math.max(1,(x.en-new Date())/6048e5);out.push(`About <b>${(x.goalLeft/3600/wl).toFixed(1)}h a week</b> from here gets every subject goal done by the end of the semester. Totally doable.`)}}
-  const nx=LEVELS[x.li+1];if(nx)out.push(`<b>${(nx[0]-x.hrs).toFixed(1)}h</b> more and your tree grows into a <b>${nx[1]}</b>.`);
+  const nb=BADGES.filter(b=>!S.badges.includes(b.id)).map(b=>({b,p:Math.min(1,b.p(x))})).sort((a,b)=>b.p-a.p)[0];
+  if(nb&&nb.p>0)out.push(`You're <b>${Math.round(nb.p*100)}%</b> of the way to the <b>${nb.b.name}</b> badge (${nb.b.desc.toLowerCase()}).`);
   return out.slice(0,4);
 }
 function renderStats(){
   const x=computeStats();checkBadges(x);
   const el=$('#stats'),sem=x.sem,wg=sem.weekGoal*3600;
-  const lvl=LEVELS[x.li],nx=LEVELS[x.li+1],lp=nx?(x.hrs-lvl[0])/(nx[0]-lvl[0]):1;
+  const wkLeft=Math.max(0,Math.ceil((addDays(x.en,1)-new Date())/6048e5));
   // heatmap
   const hc=v=>v<=0?'#EFE6D8':v<1800?'#DCEFCB':v<5400?'#B5DE9F':v<10800?'#8CCB7E':'#5E9E5A';
   let heat='',w0=addDays(x.st,-x.st.getDay());
@@ -829,14 +817,10 @@ function renderStats(){
     <div class="pbar" style="--c:${FRUITS[s.fruit].c}"><i style="width:${s.goal?Math.min(100,s.secs/36/s.goal):0}%"></i></div><div class="h">${(v/3600).toFixed(1)}h</div></div>`}).join('');
   const peak=x.H.indexOf(Math.max(...x.H));
   el.innerHTML=`
-  <div class="card c8"><div class="ttl">${esc(sem.name)} <span class="muted">${x.st.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${x.en.toLocaleDateString(undefined,{month:'short',day:'numeric'})} · <button class="btn sm" data-a="editsem">Edit semester</button></span></div>
-    <div class="hero"><svg viewBox="0 0 64 64">${mascotSVG(true)}</svg><div class="bubble">${cheers(x).map(m=>`<p>${m}</p>`).join('')}</div></div>
-    <div class="row" style="margin-top:14px;font-weight:800;font-size:13px;justify-content:space-between"><span>Semester progress</span><span class="muted">${Math.round(x.semPct*100)}% through</span></div>
-    <div class="pbar" style="--c:#F6D44A;margin-top:6px"><i style="width:${x.semPct*100}%"></i></div></div>
-  <div class="card c4" style="text-align:center"><div class="ttl" style="justify-content:center">Your study tree</div>${treeSVG(x)}
-    <div class="lvl">${lvl[1]}</div><div class="muted" style="font-weight:700;font-size:13px">${nx?`${(nx[0]-x.hrs).toFixed(1)}h to ${nx[1]}`:'Fully grown. Legendary!'}</div>
-    <div class="pbar" style="--c:#8CCB7E;margin-top:8px"><i style="width:${lp*100}%"></i></div></div>
-
+  <div class="card c12"><div class="ttl">${esc(sem.name)} <span class="muted">${x.st.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${x.en.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button class="btn sm" data-a="editsem">Edit semester</button></div>
+    <div class="heroGrid"><div class="hero"><svg viewBox="0 0 64 64">${mascotSVG(true)}</svg><div class="bubble">${cheers(x).map(m=>`<p>${m}</p>`).join('')}</div></div>
+    <div class="semBox"><div class="lbl">Semester</div><div class="big">${Math.round(x.semPct*100)}%</div><div class="sm">${x.semPct>=1?'All done. What a run!':wkLeft<=1?'Final stretch!':`${wkLeft} weeks to go`}</div>
+      <div class="pbar" style="--c:#F6D44A"><i style="width:${x.semPct*100}%"></i></div></div></div></div>
   <div class="card c3 tile"><div class="lbl">This semester</div><div class="big">${x.hrs.toFixed(1)}h</div><div class="sm">${x.daysStudied} study days · ${(x.semTotal/3600/Math.max(1,x.past.length/7)).toFixed(1)}h/week avg</div></div>
   <div class="card c3 tile"><div class="lbl">Streak</div><div class="big">${x.streak} day${x.streak===1?'':'s'}</div><div class="sm">${x.todayDone?'Today counts!':x.streak?'Study 15 min today to keep it':'Start one today'} · best ${x.longest}</div></div>
   <div class="card c3 tile" style="flex-direction:row;align-items:center;gap:12px">${ringSVG(x.thisWeek/wg,'#F7A23B')}<div><div class="lbl">This week</div><div class="big" style="font-size:28px">${hm(x.thisWeek)}</div><div class="sm">of ${sem.weekGoal}h goal</div></div></div>
