@@ -187,6 +187,37 @@ input,select{font:inherit;border:2px solid var(--ink);border-radius:10px;padding
 .confetti{position:fixed;top:-14px;width:10px;height:14px;border:1.5px solid var(--ink);border-radius:3px;z-index:70;animation:fall 2.4s ease-in forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(106vh) rotate(720deg)}}
 
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.calhead .mo{font-family:Fredoka;font-weight:600;font-size:20px;min-width:150px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dow{font-size:11px;font-weight:800;color:var(--soft);text-align:center;text-transform:uppercase;letter-spacing:1px}
+.cal .day{min-height:96px;border:2px solid var(--line);border-radius:12px;padding:5px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;transition:border-color .1s}
+.cal .day:hover{border-color:var(--ink)}
+.cal .day.out{opacity:.38}
+.cal .day.today{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.cal .dn{font-weight:800;font-size:13px;align-self:flex-start;padding:0 6px;border-radius:99px}
+.cal .day.today .dn{background:var(--ink);color:#fff}
+.ex{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border:1.5px solid var(--ink);border-radius:8px;padding:2px 5px;background:color-mix(in srgb,var(--c) 30%,#fff);min-width:0}
+.ex.big{background:color-mix(in srgb,var(--c) 70%,#fff)}
+.ex span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex svg{width:15px;height:15px;flex:none}
+@media(max-width:700px){.cal .day{min-height:62px;padding:3px}.ex span{display:none}.ex{justify-content:center;padding:1px}}
+.upc{display:flex;gap:10px;align-items:center;padding:10px;border:2px solid var(--ink);border-radius:14px;margin-bottom:10px;background:#fff;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.upc.past{box-shadow:none;border-style:dashed;opacity:.85}
+.upc>svg{width:40px;height:40px;flex:none}
+.upc .w{flex:1;min-width:0}
+.upc .t{font-family:Fredoka;font-weight:600;font-size:16px;line-height:1.2}
+.upc .d{font-size:12px;font-weight:700;color:var(--soft);margin-top:2px}
+.upc .pbar{height:8px;margin-top:6px}
+.upc .cd{text-align:right;font-family:Fredoka;font-weight:600;font-size:17px;line-height:1.1;white-space:nowrap}
+.upc .cd small{display:block;font-family:Nunito;font-size:11px;color:var(--soft);font-weight:800}
+.upc.soon .cd{color:#C2562F}
+.tag{font-family:Nunito;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;border:1.5px solid var(--ink);border-radius:99px;padding:0 6px;margin-left:6px;vertical-align:2px;background:#fff}
+.sect{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--soft);margin:14px 0 8px}
+#nudge.ask{background:#DCEBFA}
+.settings .note{width:100%;font-size:12.5px;color:var(--soft);font-weight:700;margin-top:-2px}
+
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(46,42,51,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 #modal .card{padding:18px;width:min(420px,100%);max-height:90vh;overflow:auto}
@@ -211,7 +242,7 @@ footer button{background:none;border:0;text-decoration:underline;color:var(--sof
   <header>
     <svg id="mascot" class="mascot" viewBox="0 0 64 64"></svg>
     <h1>fruitful<small id="dateline"></small></h1>
-    <div class="tabs"><button data-tab="focus" class="on">Focus</button><button data-tab="plan">Plan</button><button data-tab="stats">Stats</button></div>
+    <div class="tabs"><button data-tab="focus" class="on">Focus</button><button data-tab="plan">Plan</button><button data-tab="cal">Calendar</button><button data-tab="stats">Stats</button></div>
   </header>
 
   <div id="nudge" class="card hidden"></div>
@@ -225,6 +256,12 @@ footer button{background:none;border:0;text-decoration:underline;color:var(--sof
       <input type="number" id="focusMin" min="5" max="180"> min, break for
       <input type="number" id="brkMin" min="1" max="60"> min
       <label class="row" style="margin-left:auto"><input type="checkbox" id="sound"> Sounds</label> <button class="btn sm" data-a="testsnd">Hear all sounds</button>
+    </div>
+    <div class="card settings row" style="margin-top:10px">
+      <label class="row"><input type="checkbox" id="checkin"> Ask if I'm still here after</label>
+      <input type="number" id="checkinMin" min="10" max="240"> min with no taps or keys
+      <label class="row" id="lockWrap" style="margin-left:auto"><input type="checkbox" id="lockPause"> Pause when my screen locks</label>
+      <div class="note">Time while your computer is asleep, off, or this tab is closed never counts. If you don't answer the "still here?" check within 5 minutes, the session pauses and nothing after the check counts.</div>
     </div>
   </section>
 
@@ -242,6 +279,10 @@ footer button{background:none;border:0;text-decoration:underline;color:var(--sof
     </div>
   </section>
 
+  <section id="tab-cal" class="hidden"><div class="sgrid">
+    <div class="card c7"><div class="calhead" id="calHead"></div><div class="cal" id="cal"></div></div>
+    <div class="card c5"><div class="ttl">Coming up <button class="btn sm green" data-a="addexam" style="margin-left:auto">+ Add test</button></div><div id="upcoming"></div></div>
+  </div></section>
   <section id="tab-stats" class="hidden"><div class="sgrid" id="stats"></div></section>
 
   <footer>Saved automatically in this browser · <button id="exp">Export backup</button> · <button id="imp">Import backup</button><input type="file" id="impf" accept=".json" class="hidden"></footer>
@@ -298,7 +339,7 @@ function mascotSVG(awake){
 }
 
 /* ---------- state ---------- */
-const KEY='fruitful.v1', PX=1.3, SNAP=5, GAP_LIMIT=10*60000;
+const KEY='fruitful.v1', PX=1.3, SNAP=5, SLEEP_GAP=3*60000, ASK_WAIT=5*60000, PAUSE_END=2*3600000;
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -307,11 +348,11 @@ const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const nowMin=()=>(Date.now()-midnight())/60000;
 function defaults(){return{
   subjects:[{id:uid(),name:'Biology',fruit:'strawberry',goal:20,deadline:'',secs:0},{id:uid(),name:'Psychology',fruit:'blueberry',goal:15,deadline:'',secs:0}],
-  daily:{},run:null,plan:{date:todayStr(),blocks:[]},settings:{remind:true,focus:50,brk:10,sound:true},lastTick:Date.now(),dur:60}}
+  daily:{},run:null,plan:{date:todayStr(),blocks:[]},settings:{remind:true,focus:50,brk:10,sound:true,checkin:true,checkinMin:60,lockPause:false},lastTick:Date.now(),dur:60}}
 let S;
 try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=defaults()}
 S.settings=Object.assign(defaults().settings,S.settings);
-function fillNew(){S.semester=S.semester||defaultSem();S.hours=S.hours||Array(24).fill(0);S.stats=Object.assign({breaks:0,plans:0},S.stats);S.badges=S.badges||[]}fillNew();
+function fillNew(){S.semester=S.semester||defaultSem();S.hours=S.hours||Array(24).fill(0);S.stats=Object.assign({breaks:0,plans:0},S.stats);S.badges=S.badges||[];S.exams=S.exams||[]}fillNew();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const subj=id=>S.subjects.find(s=>s.id===id);
 const fruitOf=id=>(subj(id)||{}).fruit||'orange';
@@ -418,11 +459,54 @@ function startPlan(shift){
   play('start');toast(shift?'Plan started!':'Plan will follow the clock');afterChange();
 }
 
+/* ---------- away detection ---------- */
+let lastActive=Date.now();
+const clockT=t=>{const d=new Date(t);return clock(d.getHours()*60+d.getMinutes())};
+function trimDaily(id,secs){Object.keys(S.daily).sort().reverse().forEach(k=>{if(secs<=0)return;const v=(S.daily[k]||{})[id]||0,t=Math.min(v,secs);if(t>0){S.daily[k][id]=v-t;secs-=t}})}
+function uncredit(id,secs){const s=subj(id);if(!s||secs<=0)return;secs=Math.min(secs,s.secs);s.secs-=secs;trimDaily(id,secs);
+  if(S.run&&S.run.tot[id])S.run.tot[id]=Math.max(0,S.run.tot[id]-secs);const h=new Date().getHours();S.hours[h]=Math.max(0,S.hours[h]-secs)}
+// stop counting from time `at`: removes anything credited after it and pauses
+function stopAt(at,msg){const r=S.run;if(!r)return;const now=Date.now();
+  if(r.subj&&r.seg>at)uncredit(r.subj,(Math.min(r.seg,now)-at)/1000);
+  r.seg=now;r.ask=null;r.nudged=false;
+  if(!r.paused&&(r.subj||r.brk)){const m0=new Date(at);r.paused={at,min:m0.getHours()*60+m0.getMinutes()+(at<midnight()?-1440:0),prev:r.subj||(r.brk&&r.brk.resume)};r.subj=null;r.brk=null}
+  if(msg)notify(msg);afterChange()}
+function answerYes(){const r=S.run;if(!r||!r.ask)return;r.ask=null;commit();lastActive=Date.now();play('resume');toast('Great, still counting!');afterChange()}
+function answerNo(){const r=S.run;if(!r||!r.ask)return;r.ask.answering=true;const askAt=r.ask.at,seen=Math.min(lastActive,askAt);
+  modal(`<h2>When did you stop?</h2><p class="muted" style="font-weight:700;margin-top:0">I'll remove any time counted after that.</p>
+    <div class="row"><button class="btn lemon" data-stop="${seen}">Last time I tapped the page (${clockT(seen)})</button><button class="btn" data-stop="${askAt}">When you asked (${clockT(askAt)})</button></div>
+    <label>Or pick a time</label><div class="row"><input type="time" id="stopT" value="${toTime((seen-midnight())/60000)}" style="width:auto"><button class="btn green" id="stopGo">Use this time</button></div>
+    <div class="mfoot"><button class="btn" id="stopC">Cancel</button></div>`);
+  $('#stopC').onclick=()=>{closeModal();if(S.run&&S.run.ask)S.run.ask.answering=false};
+  $('#stopGo').onclick=()=>{const[h,m]=$('#stopT').value.split(':').map(Number);let t=midnight()+(h*60+m)*60000;if(t>Date.now())t-=864e5;doStop(t)};
+}
+function doStop(t){closeModal();const r=S.run;if(!r)return;const tot0=Object.values(r.tot).reduce((a,b)=>a+b,0);
+  stopAt(Math.min(t,Date.now()),null);play('pause');toast(`Stopped counting at ${clockT(t)}. Hit resume when you're back.`)}
+function activity(e){if(e&&e.target&&e.target.closest&&e.target.closest('[data-ask]'))return;lastActive=Date.now();if(S.run&&S.run.ask&&!S.run.ask.answering)answerYes()}
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,activity,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)activity()});
+let idleCtl=null;
+async function startLockWatch(askPerm){
+  if(!('IdleDetector' in window))return false;
+  try{if(askPerm){const p=await IdleDetector.requestPermission();if(p!=='granted'){toast('Your browser needs permission to see when the screen locks');return false}}
+    idleCtl&&idleCtl.abort();idleCtl=new AbortController();const det=new IdleDetector();
+    det.addEventListener('change',()=>{const r=S.run;if(!r)return;
+      if(det.screenState==='locked'){if(r.subj||r.brk){commit();stopAt(Date.now(),'Screen locked, so your session is paused.');if(S.run&&S.run.paused){S.run.paused.byLock=true;save()}}}
+      else if(r.paused&&r.paused.byLock){if(Date.now()-r.paused.at<30*60000){resume();toast('Welcome back! Picking up where you left off.')}}});
+    await det.start({threshold:60000,signal:idleCtl.signal});return true}catch(e){return false}}
+
 function tick(){
   const now=Date.now();
+  if(S.run&&now-S.lastTick>SLEEP_GAP){const gap=now-S.lastTick;stopAt(S.lastTick,null);
+    if(gap>PAUSE_END){endRun(`Your computer was asleep or off for ${hm(gap/1000)}, so I ended the session. That time didn't count.`);S.lastTick=now;return}
+    notify(`Your computer was asleep for ${hm(gap/1000)}, so I paused. That time didn't count.`)}
   if(S.run){
     const r=S.run;
-    if(r.subj)credit(r.subj,(now-r.seg)/1000);r.seg=now;
+    if(r.paused&&now-r.paused.at>PAUSE_END){endRun('Session ended since it was paused for over 2 hours');return}
+    if(r.ask&&!r.ask.answering&&now-r.ask.at>=ASK_WAIT){stopAt(r.ask.at,`No answer, so I stopped counting at ${clockT(r.ask.at)}. Hit resume when you're back.`);return}
+    if(!r.ask){if(r.subj)credit(r.subj,(now-r.seg)/1000);r.seg=now}
+    if(S.settings.checkin&&r.subj&&!r.ask&&now-lastActive>=S.settings.checkinMin*60000){r.ask={at:now};play('nudge');notify(`Still studying ${subj(r.subj)?.name||''}? Tap anywhere on fruitful to keep counting.`);renderNudge()}
+    if(r.ask){const c=document.getElementById('askCd');if(c)c.textContent=ms_((ASK_WAIT-(now-r.ask.at))/1000)}
     if(r.mode==='plan'&&!r.paused){
       if(S.plan.date!==todayStr()){endRun('New day, plan finished');return}
       const b=curBlock(),bid=b?b.id:null;
@@ -444,7 +528,7 @@ function tick(){
 /* ---------- rendering ---------- */
 let statTick=0,tab='focus',dragging=null,lastSig='';
 function afterChange(){save();renderAll()}
-function renderAll(){lastSig='';renderLive();renderNudge();renderToday();renderGrid();renderPlan();
+function renderAll(){lastSig='';if(tab==='cal')renderCal();renderLive();renderNudge();renderToday();renderGrid();renderPlan();
   $('#mascot').innerHTML=mascotSVG(!!(S.run&&S.run.subj));$('#mascot').classList.toggle('bob',!!(S.run&&S.run.subj));}
 
 function liveInfo(){
@@ -472,7 +556,7 @@ function liveInfo(){
 const artHTML=(a,cls='fruitbig')=>a.startsWith('<svg')?a:`<svg class="${cls}" viewBox="0 0 64 64">${a}</svg>`;
 function renderLive(){
   const el=$('#live');
-  if(!S.run){lastSig='';el.innerHTML=`<div class="idle"><svg viewBox="0 0 64 64" style="width:60px;height:60px">${mascotSVG(false)}</svg><div><div class="fr">Ready when you are</div><div class="muted" style="font-weight:700">Tap a fruit to start studying, or build a plan and hit start.</div></div>
+  if(!S.run){lastSig='';el.innerHTML=`<div class="idle"><svg viewBox="0 0 64 64" style="width:60px;height:60px">${mascotSVG(false)}</svg><div><div class="fr">Ready when you are</div><div class="muted" style="font-weight:700">Tap a fruit to start studying, or build a plan and hit start.${(()=>{const n=upcomingEx()[0];return n?`<br>Next up: <b style="color:var(--ink)">${esc(exName(n))}</b> ${untilTxt(daysUntil(n.date)).toLowerCase()}.`:""})()}</div></div>
     <button class="btn sm" data-a="pip" style="margin-left:auto">Pop out timer</button></div>`;renderPip();return}
   const r=S.run,sig=[r.mode,!!r.paused,!!r.brk,r.subj,r.mode==='plan'&&(curBlock()||{}).type].join('|');
   if(sig===lastSig)return;lastSig=sig;
@@ -533,7 +617,7 @@ async function openPip(){
   const d=pipWin.document;d.title='fruitful';
   d.head.innerHTML=`<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@700;800&display=swap" rel="stylesheet"><style>${PIP_CSS}</style>`;
   d.body.innerHTML='<div id="m"></div>';
-  d.addEventListener('click',onClick);
+  d.addEventListener('click',onClick);d.addEventListener('pointerdown',activity,true);
   pipWin.addEventListener('pagehide',()=>{pipWin=null});
   renderPip();
 }
@@ -561,7 +645,10 @@ function updatePip(force){
 }
 
 function renderNudge(){
-  const el=$('#nudge'),r=S.run;
+  const el=$('#nudge'),r=S.run;el.classList.remove('ask');
+  if(r&&r.ask){el.classList.remove('hidden');el.classList.add('ask');
+    el.innerHTML=`<svg viewBox="0 0 64 64">${mascotSVG(false)}</svg><div><b>Still studying ${esc(subj(r.subj)?.name||'')}?</b><div class="muted" style="font-weight:700">No taps for ${S.settings.checkinMin} min. I'll stop counting in <span id="askCd">5:00</span> unless you're here.</div></div>
+     <div class="row" style="margin-left:auto"><button class="btn green" data-a="askyes" data-ask="1">Yes, still here</button><button class="btn" data-a="askno" data-ask="1">No, I stopped</button></div>`;return}
   if(!r||!r.nudged||!r.subj){el.classList.add('hidden');return}
   el.classList.remove('hidden');
   el.innerHTML=`${cupSVG('')}<div><b>Break time!</b><div class="muted" style="font-weight:700">You've focused for ${S.settings.focus} minutes straight.${r.mode==='plan'?' Your plan will shift to make room.':''}</div></div>
@@ -580,6 +667,7 @@ function renderGrid(){
     let meta='';if(s.deadline){const days=Math.ceil((new Date(s.deadline+'T23:59:59')-now)/864e5);const rem=Math.max(0,(s.goal||0)-hrs);
       meta=days<0?'deadline passed':days===0?`due today · ${rem.toFixed(1)}h to go`:`${days} day${days>1?'s':''} left${rem>0?` · ~${(rem/days).toFixed(1)}h/day`:' · goal met!'}`}
     else if(s.goal&&hrs>=s.goal)meta='goal met!';
+    const nx=nextExam(s.id);if(nx)meta=`${esc(nx.title)} ${untilTxt(daysUntil(nx.date)).toLowerCase()}${meta?' · '+meta.split(' · ').pop():''}`;
     return `<div class="card subj ${on?'on':''}" data-s="${s.id}" style="--c:${FRUITS[s.fruit].c}">
       <button class="edit" data-edit="${s.id}" title="Edit">✎</button>${fruitSVG(s.fruit)}
       <div class="nm">${esc(s.name)}</div><div class="hrs"><b data-h="${s.id}">${hrs.toFixed(1)}</b> / ${s.goal||0} h</div>
@@ -587,7 +675,7 @@ function renderGrid(){
       <div class="meta">${meta}</div><div class="tap">${on?'studying...':'tap to study'}</div></div>`}).join('')+
     `<button class="card addcard" data-a="addsubj">${fruitSVG(FKEYS[S.subjects.length%FKEYS.length],'fruit" style="width:44px;height:44px;opacity:.6')}+ Add subject</button>`;
 }
-function renderSettings(){$('#sound').checked=S.settings.sound;$('#remind').checked=S.settings.remind;$('#focusMin').value=S.settings.focus;$('#brkMin').value=S.settings.brk}
+function renderSettings(){$('#checkin').checked=S.settings.checkin;$('#checkinMin').value=S.settings.checkinMin;$('#lockPause').checked=S.settings.lockPause;if(!('IdleDetector' in window))$('#lockWrap').classList.add('hidden');$('#sound').checked=S.settings.sound;$('#remind').checked=S.settings.remind;$('#focusMin').value=S.settings.focus;$('#brkMin').value=S.settings.brk}
 
 /* plan view */
 function renderPlan(){
@@ -672,13 +760,13 @@ function editSubject(s){
     <label>Pick a fruit</label><div class="fpick" id="fpick">${FKEYS.map(k=>`<button data-f="${k}" class="${k===pick?'on':''}" title="${FRUITS[k].name}">${fruitSVG(k,'')}</button>`).join('')}</div>
     <div class="row" style="gap:12px"><div style="flex:1"><label>Goal (hours)</label><input type="number" id="sGoal" min="0" step="0.5" value="${s.goal}"></div>
     <div style="flex:1"><label>Test / due date</label><input type="date" id="sDate" value="${s.deadline}"></div></div>
-    ${isNew?'':`<label>Hours logged (fix it if needed)</label><input type="number" id="sHrs" min="0" step="0.1" value="${(s.secs/3600).toFixed(2)}">`}
+    ${isNew?'':`<label>Hours logged (lower it to remove time that counted by mistake)</label><input type="number" id="sHrs" min="0" step="0.1" value="${(s.secs/3600).toFixed(2)}">`}
     <div class="mfoot">${isNew?'':'<button class="btn del" id="sDel">Delete</button>'}<button class="btn" id="sCancel">Cancel</button><button class="btn green" id="sSave">Save</button></div>`);
   $('#fpick').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pick=b.dataset.f;document.querySelectorAll('#fpick button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#sCancel').onclick=closeModal;
   if(!isNew)$('#sDel').onclick=()=>{if(!confirmDel(s))return;commit();if(S.run&&S.run.subj===s.id)S.run.subj=null;S.subjects=S.subjects.filter(x=>x!==s);S.plan.blocks=blocks().filter(b=>b.subj!==s.id);closeModal();afterChange()};
   $('#sSave').onclick=()=>{const n=$('#sName').value.trim();if(!n)return $('#sName').focus();commit();
-    s.name=n;s.fruit=pick;s.goal=Math.max(0,+$('#sGoal').value||0);s.deadline=$('#sDate').value;if(!isNew)s.secs=Math.max(0,+$('#sHrs').value||0)*3600;
+    s.name=n;s.fruit=pick;s.goal=Math.max(0,+$('#sGoal').value||0);s.deadline=$('#sDate').value;if(!isNew){const nv=Math.max(0,+$('#sHrs').value||0)*3600;if(nv<s.secs-1)trimDaily(s.id,s.secs-nv);s.secs=nv}
     if(isNew)S.subjects.push(s);closeModal();afterChange()};
   setTimeout(()=>$('#sName').focus(),50);
 }
@@ -783,6 +871,7 @@ function ringSVG(p,c){const R=34,C=2*Math.PI*R;return `<svg viewBox="0 0 84 84" 
   <circle cx="42" cy="42" r="${R}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*Math.min(1,p)} ${C}" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="${R+6}" fill="none" stroke="${INK}" stroke-width="1.6"/><circle cx="42" cy="42" r="${R-6}" fill="none" stroke="${INK}" stroke-width="1.6"/></svg>`}
 function cheers(x){
   const out=[],h=v=>(v/3600).toFixed(1);
+  const ne=upcomingEx().find(e=>daysUntil(e.date)<=7);if(ne)out.push(`<b>${esc(exName(ne))}</b> is ${untilTxt(daysUntil(ne.date)).toLowerCase()}. You've put <b>${hm(prepSecs(ne))}</b> toward it so far.`);
   const td=dayTot(todayStr());
   if(td>=MINDAY)out.push(`You've already put in <b>${hm(td)}</b> today. ${x.streak>1?`That's day <b>${x.streak}</b> of your streak!`:'Streak started!'}`);
   else if(x.streak>0)out.push(`You're on a <b>${x.streak}-day streak</b>. Just 15 minutes today keeps it alive!`);
@@ -854,13 +943,87 @@ function editSemester(){
     Object.assign(m,{name:$('#smN').value.trim()||m.name,start:s1,end:e1,weekGoal:Math.max(1,+$('#smW').value||15)});save();closeModal();renderStats()};
 }
 
+
+/* ---------- test & quiz calendar ---------- */
+const TYPES=['Quiz','Test','Exam','Final','Assignment','Lab','Presentation'],BIGT=['Test','Exam','Final'];
+let calMonth=null;
+function examDT(e){const d=parseD(e.date);if(e.time){const[h,m]=e.time.split(':');d.setHours(+h,+m)}else d.setHours(23,59);return d}
+function daysUntil(k){const t=new Date();t.setHours(0,0,0,0);return Math.round((parseD(k)-t)/864e5)}
+const untilTxt=n=>n===0?'Today!':n===1?'Tomorrow':n<0?`${-n} day${n<-1?'s':''} ago`:`in ${n} days`;
+const exSubj=e=>e.subj&&subj(e.subj);
+const exColor=e=>exSubj(e)?colorOf(e.subj):'#CDB99A';
+const exArt=e=>exSubj(e)?fruitSVG(fruitOf(e.subj),''):`<svg viewBox="0 0 64 64">${mascotSVG(true)}</svg>`;
+const exName=e=>`${exSubj(e)?subj(e.subj).name+' ':''}${e.title}`;
+function prepFrom(e){return e.prepFrom||todayStr(addDays(parseD(e.date),-14))}
+function prepSecs(e){if(!exSubj(e))return 0;let s=0;const end=new Date(Math.min(parseD(e.date),new Date()));for(let d=parseD(prepFrom(e));d<=end;d=addDays(d,1))s+=(S.daily[todayStr(d)]||{})[e.subj]||0;return s}
+const upcomingEx=()=>S.exams.filter(e=>daysUntil(e.date)>=0).sort((a,b)=>examDT(a)-examDT(b));
+const nextExam=sid=>upcomingEx().find(e=>e.subj===sid);
+function renderCal(){
+  if(!calMonth){const d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1)}
+  $('#calHead').innerHTML=`<button class="btn sm" data-a="calprev" aria-label="Previous month">‹</button><span class="mo">${calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</span><button class="btn sm" data-a="calnext" aria-label="Next month">›</button>
+    <button class="btn sm" data-a="caltoday">Today</button><span class="muted" style="font-weight:700;font-size:13px;margin-left:auto">Tap a day to add a test</span><button class="btn sm" data-a="ics">Export to calendar app</button>`;
+  const first=addDays(calMonth,-calMonth.getDay()),last=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0),end=addDays(last,6-last.getDay());
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const byDay={};S.exams.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
+  for(let d=new Date(first);d<=end;d=addDays(d,1)){const k=todayStr(d),evs=(byDay[k]||[]).sort((a,b)=>examDT(a)-examDT(b));
+    h+=`<div class="day ${d.getMonth()!==calMonth.getMonth()?'out':''} ${k===todayStr()?'today':''}" data-day="${k}"><span class="dn">${d.getDate()}</span>
+      ${evs.map(e=>`<div class="ex ${BIGT.includes(e.type)?'big':''}" data-ex="${e.id}" style="--c:${exColor(e)}" title="${esc(exName(e))} (${e.type})">${exArt(e)}<span>${esc(e.title)}</span></div>`).join('')}</div>`}
+  $('#cal').innerHTML=h;
+  const up=upcomingEx(),past=S.exams.filter(e=>daysUntil(e.date)<0).sort((a,b)=>examDT(b)-examDT(a)).slice(0,6);
+  const card=(e,isPast)=>{const n=daysUntil(e.date),ps=prepSecs(e),goal=(+e.prep||0)*3600;
+    const when=parseD(e.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+(e.time?' · '+clock(+e.time.slice(0,2)*60+ +e.time.slice(3)):'');
+    return `<div class="upc ${isPast?'past':''} ${!isPast&&n<=3?'soon':''}" data-ex="${e.id}" style="--c:${exColor(e)}">${exArt(e)}<div class="w"><div class="t">${esc(exName(e))}<span class="tag">${e.type}</span></div><div class="d">${when}</div>
+      ${!isPast&&exSubj(e)?(goal?`<div class="pbar" style="--c:${exColor(e)}"><i style="width:${Math.min(100,ps/goal*100)}%"></i></div><div class="d">${hm(ps)} of ${e.prep}h prep${ps>=goal?' · ready!':''}</div>`:`<div class="d">${hm(ps)} studied for it so far</div>`):''}
+      ${isPast?`<div class="d">${e.score?`Score: <b style="color:var(--ink)">${esc(e.score)}</b>`:'Tap to add your score'}${exSubj(e)?` · ${hm(ps)} prepped`:''}</div>`:''}</div>
+      ${isPast?'':`<div class="cd">${untilTxt(n)}${n>1?`<small>${e.type.toLowerCase()}</small>`:''}</div>`}</div>`};
+  $('#upcoming').innerHTML=(up.length?up.slice(0,10).map(e=>card(e,false)).join(''):`<div class="muted" style="font-weight:700;line-height:1.5">Nothing coming up. Add your tests and quizzes from the syllabus and I'll count down to them and track your prep.</div>`)+
+    (past.length?`<div class="sect">Done</div>`+past.map(e=>card(e,true)).join(''):'');
+}
+function editExam(e,date){
+  const isNew=!e;e=e||{id:uid(),title:'',subj:(S.subjects[0]||{}).id||'',type:'Quiz',date:date||todayStr(),time:'',prep:'',prepFrom:'',score:'',notes:''};
+  modal(`<h2>${isNew?'Add a test or quiz':'Edit '+esc(e.title)}</h2>
+    <label>Name</label><input type="text" id="eT" value="${esc(e.title)}" placeholder="e.g. Exam 2, Quiz 5, Final">
+    <div class="row" style="gap:12px"><div style="flex:1"><label>Subject</label><select id="eS">${S.subjects.map(x=>`<option value="${x.id}" ${x.id===e.subj?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="" ${!exSubj(e)?'selected':''}>Other</option></select></div>
+      <div style="flex:1"><label>Type</label><select id="eY">${TYPES.map(t=>`<option ${t===e.type?'selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="row" style="gap:12px"><div style="flex:1"><label>Date</label><input type="date" id="eD" value="${e.date}"></div><div style="flex:1"><label>Time (optional)</label><input type="time" id="eH" value="${e.time}"></div></div>
+    <div class="row" style="gap:12px"><div style="flex:1"><label>Prep goal (hours, optional)</label><input type="number" id="eP" min="0" step="0.5" value="${e.prep}"></div><div style="flex:1"><label>Prep counts from</label><input type="date" id="eF" value="${prepFrom(e)}"></div></div>
+    ${!isNew&&daysUntil(e.date)<=0?`<label>Score (optional)</label><input type="text" id="eR" value="${esc(e.score)}" placeholder="e.g. 92%">`:''}
+    <label>Notes</label><input type="text" id="eN" value="${esc(e.notes)}" placeholder="Chapters 4-7, bring a calculator...">
+    <div class="mfoot">${isNew?'':'<button class="btn del" id="eDel">Delete</button>'}<button class="btn" id="eC">Cancel</button><button class="btn green" id="eOk">Save</button></div>`);
+  $('#eC').onclick=closeModal;
+  if(!isNew)$('#eDel').onclick=()=>{S.exams=S.exams.filter(x=>x!==e);play('del');closeModal();afterChange()};
+  $('#eOk').onclick=()=>{const t=$('#eT').value.trim();if(!t)return $('#eT').focus();if(!$('#eD').value)return toast('Pick a date');
+    Object.assign(e,{title:t,subj:$('#eS').value,type:$('#eY').value,date:$('#eD').value,time:$('#eH').value,prep:$('#eP').value,prepFrom:$('#eF').value,notes:$('#eN').value.trim()});
+    if($('#eR'))e.score=$('#eR').value.trim();
+    if(isNew){S.exams.push(e);ensureAudio();play('pop')}closeModal();afterChange()};
+  setTimeout(()=>$('#eT').focus(),50);
+}
+function exportICS(){
+  if(!S.exams.length)return toast('Add a test first');
+  const x=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//fruitful//study//EN','CALSCALE:GREGORIAN'];
+  S.exams.forEach(e=>{const d=e.date.replace(/-/g,'');L.push('BEGIN:VEVENT',`UID:${e.id}@fruitful`,`DTSTAMP:${stamp}`);
+    if(e.time){const[h,m]=e.time.split(':').map(Number),e2=Math.min(h*60+m+60,23*60+59);L.push(`DTSTART:${d}T${pad(h)}${pad(m)}00`,`DTEND:${d}T${pad(Math.floor(e2/60))}${pad(e2%60)}00`)}
+    else L.push(`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${todayStr(addDays(parseD(e.date),1)).replace(/-/g,'')}`);
+    L.push(`SUMMARY:${x(exName(e)+' ('+e.type+')')}`);if(e.notes)L.push(`DESCRIPTION:${x(e.notes)}`);
+    L.push('BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY',`DESCRIPTION:${x(exName(e))} tomorrow`,'END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='fruitful-tests.ics';a.click();
+  toast('Open the file to add these to your calendar app');
+}
+function examHeadsUp(){if(S.examNote===todayStr())return;const soon=upcomingEx().filter(e=>daysUntil(e.date)<=1);
+  if(soon.length){S.examNote=todayStr();save();setTimeout(()=>toast(soon.map(e=>`${exName(e)} is ${daysUntil(e.date)?'tomorrow':'today'}`).join(' · ')+'. You\'ve got this!'),1600)}}
+
 /* ---------- events ---------- */
 function onClick(e){
-  const t=e.target.closest('[data-a],[data-s],[data-edit],[data-tab],[data-add],[data-dur],[data-bk]');if(!t)return;
+  const t=e.target.closest('[data-a],[data-s],[data-edit],[data-tab],[data-add],[data-dur],[data-bk],[data-ex],[data-day],[data-stop]');if(!t)return;
+  if(t.dataset.stop)return doStop(+t.dataset.stop);
+  if(t.dataset.ex)return editExam(S.exams.find(x=>x.id===t.dataset.ex));
+  if(t.dataset.day)return editExam(null,t.dataset.day);
   if(t.dataset.edit){e.stopPropagation();return editSubject(subj(t.dataset.edit))}
   if(t.dataset.s)return tapSubject(t.dataset.s);
   if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===t));
-    ['focus','plan','stats'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',tab!==k));if(tab==='stats')renderStats();
+    ['focus','plan','cal','stats'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',tab!==k));if(tab==='stats')renderStats();if(tab==='cal')renderCal();
     if(tab==='plan'){const first=sortB()[0];scrollToMin(S.run&&S.run.mode==='plan'||!first?nowMin():Math.min(first.start,nowMin()))}return}
   if(t.dataset.add)return appendBlock(t.dataset.add);
   if(t.dataset.dur){S.dur=+t.dataset.dur;save();return renderPlan()}
@@ -873,6 +1036,10 @@ function onClick(e){
   else if(a==='testsnd'){ensureAudio();Object.keys(SFX).forEach((k,i)=>setTimeout(()=>{play(k);toast('Sound: '+SFX_NAMES[k])},i*1300))}
   else if(a==='pip')openPip();
   else if(a==='editsem')editSemester();
+  else if(a==='askyes')answerYes();else if(a==='askno')answerNo();
+  else if(a==='addexam')editExam(null);else if(a==='ics')exportICS();
+  else if(a==='calprev'||a==='calnext'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(a==='calnext'?1:-1),1);renderCal()}
+  else if(a==='caltoday'){calMonth=null;renderCal()}
   else if(a==='addsubj')editSubject(null);
   else if(a==='startnow')startPlan(true);else if(a==='startsched')startPlan(false);
   else if(a==='clear'){S.plan.blocks=[];afterChange()}
@@ -881,6 +1048,9 @@ document.addEventListener('click',onClick);
 $('#remind').onchange=e=>{S.settings.remind=e.target.checked;if(S.run)S.run.nudged=false;afterChange()};
 $('#focusMin').onchange=e=>{S.settings.focus=Math.max(5,+e.target.value||50);if(S.run)S.run.nudged=false;afterChange()};
 $('#sound').onchange=e=>{S.settings.sound=e.target.checked;ensureAudio();save();play('pop')};
+$('#checkin').onchange=e=>{S.settings.checkin=e.target.checked;save()};
+$('#checkinMin').onchange=e=>{S.settings.checkinMin=Math.min(240,Math.max(10,+e.target.value||60));e.target.value=S.settings.checkinMin;save()};
+$('#lockPause').onchange=async e=>{if(e.target.checked){const ok=await startLockWatch(true);S.settings.lockPause=ok;e.target.checked=ok;if(ok)toast("I'll pause when your screen locks")}else{S.settings.lockPause=false;idleCtl&&idleCtl.abort()}save()};
 $('#brkMin').onchange=e=>{S.settings.brk=Math.max(1,+e.target.value||10);afterChange()};
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download=`fruitful-${todayStr()}.json`;a.click()};
 $('#imp').onclick=()=>$('#impf').click();
@@ -891,14 +1061,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 (function boot(){
   const now=Date.now();
   if(S.run){
-    if(now-S.lastTick>GAP_LIMIT){
-      if(S.run.mode==='free'&&S.run.subj){S.run.paused={at:S.lastTick,min:0,prev:S.run.subj};S.run.subj=null;setTimeout(()=>toast('You were away a while, so your session is paused'),400)}
-      S.run.seg=now;
-      if(S.run.mode==='plan'&&S.plan.date!==todayStr())S.run=null;
-    }
+    if(S.run.mode==='plan'&&S.plan.date!==todayStr())S.run=null;
+    else if(now-S.lastTick>SLEEP_GAP){const gap=now-S.lastTick;stopAt(S.lastTick,null);if(gap>PAUSE_END){commit();S.run=null}
+      setTimeout(()=>toast(`fruitful was closed or your computer was off for ${hm(gap/1000)}. That time didn't count.`),500)}
+    if(S.run&&S.run.ask)S.run.ask.at=Math.min(S.run.ask.at,now);
   }
   $('#dateline').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   renderSettings();renderAll();
+  if(S.settings.lockPause&&navigator.permissions)navigator.permissions.query({name:'idle-detection'}).then(p=>{if(p.state==='granted')startLockWatch(false)}).catch(()=>{});
+  examHeadsUp();
   setInterval(tick,1000);
   setTimeout(()=>scrollToMin(nowMin()),50);
 })();
